@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KURANDAN TUVALE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --text: #2c241b;
+      --muted: #6e6256;
+      --accent: #9c6f3e;
+      --accent-dark: #7a542b;
+      --border: #e4dcd0;
+      --shadow: 0 10px 30px rgba(44, 36, 27, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2c241b 0%, #463727 100%);
+      color: #fdfaf5;
+      text-align: center;
+      padding: 64px 20px 56px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      letter-spacing: 0.14em;
+      margin-bottom: 12px;
+      color: #f3d5a5;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      color: #e6dccf;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 50px 20px;
+    }
+
+    .gallery-intro {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 36px;
+      font-size: 1rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 36px rgba(44, 36, 27, 0.14);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #e9e2d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      display: block;
+    }
+
+    .card:hover img {
+      transform: scale(1.04);
+    }
+
+    .card-body {
+      padding: 20px 22px 24px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-body h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .card-body span {
+      font-size: 0.9rem;
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    /* Detay Penceresi (Modal) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 20, 14, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 980px;
+      max-height: 92vh;
+      border-radius: 20px;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+    }
+
+    .close-btn {
+      position: sticky;
+      top: 16px;
+      float: right;
+      margin: 16px 16px 0 0;
+      background: #2c241b;
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: var(--accent);
+    }
+
+    .modal-content {
+      padding: 32px;
+      clear: both;
+    }
+
+    .modal-top {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 28px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .modal-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.9rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .modal-subtitle {
+      font-size: 0.95rem;
+      color: var(--accent-dark);
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: inline-block;
+      background: #f5efe6;
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    .modal-section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin: 22px 0 8px;
+    }
+
+    .modal-text {
+      color: #3d3328;
+      margin-bottom: 14px;
+      text-align: justify;
+    }
+
+    .verse-box {
+      background: #f8f4ed;
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 0 12px 12px 0;
+      margin-top: 14px;
+      font-style: italic;
+      color: #2c241b;
+    }
+
+    .verse-ref {
+      display: block;
+      margin-top: 8px;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--accent-dark);
+    }
+
+    /* Özet ve Amaç Alanı */
+    .project-info {
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 60px 20px;
+      margin-top: 30px;
+    }
+
+    .info-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+
+    .info-box {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .info-box h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      color: var(--accent-dark);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e4dcd0;
+    }
+
+    .info-box p {
+      color: #3d3328;
+      text-align: justify;
+      font-size: 0.98rem;
+    }
+
+    footer {
+      background: #2c241b;
+      color: #d8cebf;
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .modal-top,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-content {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KURANDAN TUVALE</h1>
+    <p>Peygamber Kıssalarının Sanatsal Yansıması</p>
+  </header>
+
+  <main class="container">
+    <p class="gallery-intro">Detaylı kıssaları, sanatsal yorumları ve ayetleri incelemek için tabloların üzerine tıklayın.</p>
+    <section class="gallery" id="gallery"></section>
+  </main>
+
+  <section class="project-info">
+    <div class="info-grid">
+      <article class="info-box">
+        <h2>Özet</h2>
+        <p>
+          "Kur'an'dan Tuvale: Peygamber Kıssalarının Sanatsal Yansıması" çalışması, Kur'an-ı Kerim'de yer alan dokuz önemli peygamber kıssasını görsel sanatlar aracılığıyla yorumlayan dijital ve sanatsal bir sergi projesidir. Hz. Âdem ve Hz. Havva'nın buluşmasından Hz. Lokman'ın hikmetli öğütlerine uzanan bu seçkide her tablo, ilgili peygamberin yaşadığı temel imtihanı, duruşunu ve insanlığa bıraktığı evrensel mesajı tuvale yansıtmaktadır. Dijital galeri ortamında bir araya getirilen eserler; kıssaların kapsamlı anlatımı, tablodaki sembollerin açıklaması ve ilgili ayet mealleriyle desteklenerek izleyicilere hem estetik hem de düşünsel bir deneyim sunmaktadır.
+        </p>
+      </article>
+
+      <article class="info-box">
+        <h2>Amaç</h2>
+        <p>
+          "Kur'an'dan Tuvale: Peygamber Kıssaların Sanatsal Yansıması" projesinin temel amacı, Kur'an-ı Kerim'de yer alan peygamber kıssalarında öne çıkan ahlaki ve evrensel değerleri sanatsal çalışmalar aracılığıyla somutlaştırmak ve bu değerleri görsel sanatlar yoluyla ifade etmektir. Peygamberlerin hayatlarında karşılaştıkları olaylar, gösterdikleri sabır, tevekkül, merhamet, adalet, dürüstlük, cesaret ve umut gibi değerler bakımından incelenerek bu değerlerin tuval üzerine sanatsal bir yaklaşımla aktarılması hedeflenmektedir. Proje kapsamında, peygamber kıssalarının yalnızca dinî anlatılar olarak ele alınmasının ötesinde, bireyin ahlaki gelişimine katkı sağlayan evrensel mesajlarının da ortaya konulması amaçlanmaktadır. Bu doğrultuda kıssalarda yer alan temel olay ve mesajların görsel çalışmalara dönüştürülmesi, dinî ve ahlaki değerlerin sanat aracılığıyla daha anlaşılır ve etkileyici biçimde sunulması hedeflenmektedir. Ayrıca bu çalışma ile değerler eğitimine görsel sanatlar açısından farklı bir yaklaşım kazandırılması, öğrencilerin peygamber kıssalarına yönelik farkındalıklarının artırılması ve sanatın kültürel, dinî ve ahlaki değerlerin aktarılmasındaki işlevinin ortaya konulması amaçlanmaktadır. Aynı zamanda bu çalışma sayesinde bu çalışmaları inceleyen öğrenciler davranışlarında peygamberleri örnek alabilirler.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Kur'an'dan Tuvale: Peygamber Kıssalarının Sanatsal Yansıması</p>
+  </footer>
+
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBackdrop(event)">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()" aria-label="Kapat">&times;</button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const prophets = [
+      {
+        name: "Hz. Âdem ve Hz. Havva",
+        subtitle: "Arafat'ta Buluşma, Tövbe ve Yeni Başlangıç",
+        images: [
+          "resimler/adem-havva.jpg",
+          "resimler/adem-havva.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.48 (1).jpeg",
+          "adem-havva.jpg",
+          "adem-havva.jpeg"
+        ],
+        story: [
+          "Hz. Âdem, Allah'ın yeryüzünde bir halife olarak yarattığı ilk insan ve ilk peygamberdir. Meleklere ona secde etmeleri emredildiğinde İblis kibirlenerek bu emre karşı çıkmış ve insanlığın ezelî düşmanı hâline gelmiştir. Allah, Hz. Âdem ile eşi Hz. Havva'yı cennete yerleştirmiş, oradaki bütün nimetlerden faydalanabileceklerini bildirmiş, ancak belirli bir ağaca yaklaşmamalarını emretmiştir.",
+          "Şeytanın aldatması ve vesvesesi sonucu bu sınırı aşan Hz. Âdem ve Hz. Havva, yaptıkları hatanın farkına vararak büyük bir pişmanlık duymuşlar ve cennetten yeryüzüne indirilmişlerdir. İslam geleneğinde onların yeryüzünde bir süre ayrı kaldıkları, uzun arayış ve samimi tövbelerin ardından Mekke yakınlarındaki Arafat'ta yeniden buluştukları rivayet edilir. Bu buluşma; insanın hata yapabileceğini, fakat samimiyetle tövbe edip Rabbine yöneldiğinde Allah'ın bağışlama kapısının her zaman açık olduğunu göstermektedir."
+        ],
+        artNote: "Tuvaldeki kızıl günbatımı yeni bir başlangıcı, birbirine uzanan eller affedilişi ve hasretin bitişini, çölün ortasındaki deve ise yeryüzündeki çetin yolculuğu ve sabrı temsil eder.",
+        verses: [
+          {
+            text: "Dediler ki: 'Rabbimiz! Biz kendimize zulmettik. Eğer bizi bağışlamaz ve bize merhamet etmezsen, mutlaka ziyana uğrayanlardan oluruz.'",
+            ref: "A'râf Suresi, 7/23"
+          },
+          {
+            text: "Derken Âdem, Rabbinden bir takım kelimeler aldı (ve onlarla tövbe etti). Allah da onun tövbesini kabul etti. Şüphesiz O, tövbeleri çok kabul eden, çok merhamet edendir.",
+            ref: "Bakara Suresi, 2/37"
+          }
+        ]
+      },
+      {
+        name: "Hz. Musa",
+        subtitle: "Kızıldeniz'in Yarılması ve Tevekkül",
+        images: [
+          "resimler/musa.jpg",
+          "resimler/musa.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.48.jpeg",
+          "musa.jpg",
+          "musa.jpeg"
+        ],
+        story: [
+          "Hz. Musa, kendisini ilah olarak ilan eden ve İsrailoğulları'na ağır zulümler uygulayan Firavun'a karşı hakikati tebliğ etmek üzere gönderilen büyük bir peygamberdir. Yıllar süren mücadelenin ardından Allah, Hz. Musa'ya inananları alıp geceleyin Mısır'dan çıkmasını emretti. Bunu öğrenen Firavun, büyük bir orduyla onların peşine düştü.",
+          "İsrailoğulları Kızıldeniz'in kıyısına ulaştıklarında önlerinde uçsuz bucaksız deniz, arkalarında ise yaklaşan Firavun ordusu vardı. Korku ve umutsuzluğa kapılan halk 'Eyvah, yakalandık!' dediğinde Hz. Musa sarsılmaz bir iman ve tevekkülle 'Asla! Rabbim benimledir, bana mutlaka bir yol gösterecektir' cevabını verdi. Allah'ın emriyle asasını denize vurduğunda sular ikiye yarıldı, her bir parça dev bir dağ gibi yükseldi ve inananlar açılan kuru yoldan güvenle karşıya geçti."
+        ],
+        artNote: "Tabloda asasını kaldıran Hz. Musa'nın önünde iki duvar gibi yükselen mavi dalgalar, insan aklının çaresiz kaldığı anlarda bile ilahî yardımın ve cesaretin tecellisini simgeler.",
+        verses: [
+          {
+            text: "İki topluluk birbirini görünce Musa'nın adamları: 'İşte yakalandık!' dediler. Musa: 'Asla!' dedi, 'Rabbim şüphesiz benimledir, bana bir yol gösterecektir.'",
+            ref: "Şuarâ Suresi, 26/61-62"
+          },
+          {
+            text: "Bunun üzerine Musa'ya: 'Asân ile denize vur!' diye vahyettik. Deniz derhâl yarıldı da her parçası koca bir dağ gibi oldu.",
+            ref: "Şuarâ Suresi, 26/63"
+          }
+        ]
+      },
+      {
+        name: "Hz. Eyüp",
+        subtitle: "Sabır, Teslimiyet ve Vefa",
+        images: [
+          "resimler/eyup.jpg",
+          "resimler/eyup.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.49 (1).jpeg",
+          "eyup.jpg",
+          "eyup.jpeg"
+        ],
+        story: [
+          "Hz. Eyüp, başlangıçta çok geniş bir mal varlığına, sağlıklı bir bedene ve kalabalık bir aileye sahip, şükreden ve cömert bir peygamberdi. Ancak ilahî bir imtihan olarak zamanla mallarını, evlatlarını ve sağlığını kaybetti. Yıllar süren ağır hastalığı boyunca pek çok kişi kendisinden uzaklaşsa da saliha eşi vefa göstererek onun yanında kaldı ve hizmetini üstlendi.",
+          "Hz. Eyüp yaşadığı bütün bu ağır kayıplara rağmen bir an bile isyan etmedi, şikâyet dilini kullanmadı. Hastalığı ve sıkıntısı arttığında yalnızca Rabbine yönelerek edebî ve derin bir dua etti. Sabrının ve teslimiyetinin mükâfatı olarak Allah ona şifa verdi, kaybettiklerinin yerine daha hayırlı nimetler ihsan etti ve adını kıyamete kadar 'sabır timsali' olarak yüceltti."
+        ],
+        artNote: "Taş sığınağın yanında yanan küçük ateş umudu, eşinin şefkatli eli vefayı ve aile dayanışmasını, gökyüzünün berrak mavisi ise sabrın sonunda gelecek ferahlığı yansıtır.",
+        verses: [
+          {
+            text: "Eyüp'ü de an. Hani o Rabbine: 'Başıma bu dert geldi; ama Sen merhametlilerin en merhametlisisin' diye niyaz etmişti.",
+            ref: "Enbiyâ Suresi, 21/83"
+          },
+          {
+            text: "Biz de onun duasını kabul edip kendisindeki sıkıntıyı giderdik. Katımızdan bir rahmet ve ibadet edenler için bir öğüt olmak üzere ona ailesini ve onlarla beraber bir mislini daha verdik.",
+            ref: "Enbiyâ Suresi, 21/84"
+          }
+        ]
+      },
+      {
+        name: "Hz. Yunus",
+        subtitle: "Balığın Karnında Dua, Pişmanlık ve Umut",
+        images: [
+          "resimler/yunus.jpg",
+          "resimler/yunus.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.49.jpeg",
+          "yunus.jpg",
+          "yunus.jpeg"
+        ],
+        story: [
+          "Hz. Yunus, Ninova halkına peygamber olarak gönderildi. Kavmini uzun yıllar sabırla tevhide davet etti ancak halkının inkâr ve direnci karşısında üzüntüye kapılarak Allah'tan ayrılma izni gelmeden şehri terk etti. Deniz kıyısında bir gemiye bindi. Açık denizde şiddetli bir fırtına koptu; geminin batmaması için yükler atıldı ve ardından bir kişinin denize bırakılması için kura çekildi.",
+          "Kura Hz. Yunus'a çıkınca denize bırakıldı ve Allah'ın emriyle büyük bir balık onu yuttu. Gece, deniz ve balığın karnı olmak üzere üç kat karanlık içinde kalan Hz. Yunus, sabırsızlık ettiğini anlayarak bütün içtenliğiyle Rabbine yöneldi ve o meşhur tövbe duasını okudu. Allah, onun samimi pişmanlığını ve tesbihini kabul etti; balık onu sahile bıraktı ve Ninova halkı da sonradan iman ederek azaptan kurtuldu."
+        ],
+        artNote: "Balığın karnındaki kırmızı daire sıkıntının ve iç hesaplaşmanın yoğunluğunu, karanlık suların ortasında ellerini açmış figürdeki ışık ise en zor anda bile kesilmeyen umudu ifade eder.",
+        verses: [
+          {
+            text: "Zünnûn'u (Yunus'u) da an. Hani o, öfkelenerek gitmiş ve kendisini asla sıkıştırmayacağımızı sanmıştı. Derken karanlıklar içinde: 'Senden başka ilâh yoktur, Seni tenzih ederim, gerçekten ben zalimlerden oldum' diye yalvardı.",
+            ref: "Enbiyâ Suresi, 21/87"
+          },
+          {
+            text: "Biz de onun duasını kabul ettik ve onu kederden kurtardık. İşte biz müminleri böyle kurtarırız.",
+            ref: "Enbiyâ Suresi, 21/88"
+          }
+        ]
+      },
+      {
+        name: "Hz. Yusuf",
+        subtitle: "Rüya, Kuyu, Zindan ve İffet",
+        images: [
+          "resimler/yusuf.jpg",
+          "resimler/yusuf.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.50.jpeg",
+          "yusuf.jpg",
+          "yusuf.jpeg"
+        ],
+        story: [
+          "Kur'an-ı Kerim'de 'ahsenü'l-kasas' (kıssaların en güzeli) olarak nitelenen Hz. Yusuf'un hayatı, çocukken gördüğü bir rüya ile başlar. On bir yıldız, güneş ve ayın kendisine secde ettiğini babası Hz. Yakub'a anlatmış, babası da kardeşlerinin kıskanmaması için bunu gizli tutmasını öğütlemişti. Ancak kardeşleri onu kıskanarak bir kuyuya attılar ve babalarına kurdun yediği yalanını söylediler.",
+          "Yoldan geçen bir kervan tarafından kuyudan çıkarılan Hz. Yusuf, Mısır'da köle olarak satıldı. Büyüdüğünde karşılaştığı iftira üzerine suçsuz olduğu hâlde yıllarca zindanda kaldı. Bütün bu imtihanlara rağmen dürüstlüğünü, iffetini ve güzel ahlakını asla bozmadı. Mısır hükümdarının gördüğü yedi cılız ve yedi semiz inek ile yedi başak rüyasını doğru yorumlaması sayesinde özgürlüğüne kavuştu ve ülkenin hazinelerinin başına geçti. Yıllar sonra kıtlık nedeniyle gelen kardeşlerini affederek ailesine kavuştu."
+        ],
+        artNote: "Tuvaldeki yıldızlar ve ay ilk rüyayı, kuyudaki ışık Hz. Yusuf'un masumiyetini, alt kısımdaki kervan ve sağdaki başaklar ise kuyudan Mısır'ın bereketli günlerine uzanan hayat yolculuğunu tek bir kompozisyonda birleştirir.",
+        verses: [
+          {
+            text: "Hani Yusuf babasına: 'Babacığım! Gerçekten ben rüyamda on bir yıldız, güneş ve ayı gördüm; gördüm ki onlar bana secde ediyorlar' demişti.",
+            ref: "Yûsuf Suresi, 12/4"
+          },
+          {
+            text: "Yusuf'u kuyunun dibine atmaya karar verdiler. Biz de ona: 'Andolsun ki sen, onlar farkında değilken bu yaptıklarını kendilerine haber vereceksin' diye vahyettik.",
+            ref: "Yûsuf Suresi, 12/15"
+          }
+        ]
+      },
+      {
+        name: "Hz. Nuh",
+        subtitle: "Tufan, Sabırlı Tebliğ ve Kurtuluş Gemisi",
+        images: [
+          "resimler/nuh.jpg",
+          "resimler/nuh.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.45 (1).jpeg",
+          "nuh.jpg",
+          "nuh.jpeg"
+        ],
+        story: [
+          "Hz. Nuh, putlara tapan ve azgınlık içinde yaşayan kavmini gece gündüz demeden yüzyıllar boyunca bir olan Allah'a iman etmeye davet etti. Ancak kavminin önde gelenleri onunla alay etti ve çok az kişi dışında kimse kendisine inanmadı. Bunun üzerine Allah, Hz. Nuh'a vahiy ile büyük bir gemi inşa etmesini emretti.",
+          "Karada gemi yapması kavmi tarafından alay konusu olsa da Hz. Nuh sabırla görevini tamamladı. Vakit gelip gökten ve yerden sular fışkırmaya başladığında, inananlar ve yeryüzündeki canlıların devamı için her türden birer çift hayvan gemiye alındı. Tufan dalgaları dağlar gibi yükseldiğinde Hz. Nuh, inkâr eden oğluna 'Gemiye bin!' diye seslendi; fakat oğlu 'Beni sudan koruyacak bir dağa sığınacağım' diyerek babasını dinlemedi ve dalgalar arasında kayboldu. Tufan dindiğinde gemi Cûdî Dağı'na oturdu."
+        ],
+        artNote: "Tabloda geminin üzerindeki çiftler hâlindeki hayvanlar yaşamın korunmasını, kayalıkta yükselen dev dalga ise hidayetten uzaklaşmanın hazin sonucunu gözler önüne serer.",
+        verses: [
+          {
+            text: "Nihayet emrimiz gelip de tandır kaynayınca (sular fışkırınca) ona: 'Her çiftten ikişer tane ve aleyhinde hüküm verilmiş olanlar dışındaki aileni ve iman edenleri gemiye bindir' dedik.",
+            ref: "Hûd Suresi, 11/40"
+          },
+          {
+            text: "Gemi, dağlar gibi dalgalar arasında onları götürüyordu. Nuh, ayrı bir yerde bulunan oğluna: 'Yavrucuğum! Bizimle beraber bin, kâfirlerle beraber olma' diye seslendi.",
+            ref: "Hûd Suresi, 11/42"
+          }
+        ]
+      },
+      {
+        name: "Hz. Zekeriya ve Hz. Yahya",
+        subtitle: "Yaşlılıkta Kabul Olan Dua ve Müjde",
+        images: [
+          "resimler/zekeriya-yahya.jpg",
+          "resimler/zekeriya-yahya.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.45.jpeg",
+          "zekeriya-yahya.jpg",
+          "zekeriya-yahya.jpeg"
+        ],
+        story: [
+          "Hz. Zekeriya, ilerlemiş yaşına ve eşinin çocuk sahibi olamayacak durumda olmasına rağmen Allah'ın kudretinden hiçbir zaman umudunu kesmemiş bir peygamberdir. Kendisinden sonra ilahî risaleti ve ibadet hizmetini devam ettirecek salih bir evlat olması için mihrapta sessizce ve derinden Rabbine dua etti.",
+          "Allah onun bu içten niyazını kabul ederek, kendisine adı 'Yahya' olacak, hikmet ve merhamet sahibi bir oğlan çocuğu müjdeledi. Hz. Yahya, daha çocukluk çağında kendisine hikmet verilen, anne ve babasına iyi davranan, yumuşak kalpli, takva sahibi bir peygamber olarak yetişti. Bu kıssa, insan için imkânsız görünen durumlarda bile duanın gücünü ve Allah'a olan güveni öğretmektedir."
+        ],
+        artNote: "Tabloda çiçek açan ağaç yeniden doğuşu ve kabul olan duanın bereketini; dua eden anne-baba ile beşikteki nurlu bebek ise Hz. Yahya'nın müjdesini tasvir eder.",
+        verses: [
+          {
+            text: "Hani o Rabbine gizli bir sesle yalvarmıştı. Dedi ki: 'Rabbim! Şüphesiz kemiklerim gevşedi, saçım başım ağardı. Sana dua etmekle hiç mahrum kalmadım, Rabbim!'",
+            ref: "Meryem Suresi, 19/3-4"
+          },
+          {
+            text: "'Ey Zekeriya! Şüphesiz biz sana, adı Yahya olan bir oğlanı müjdeliyoruz. Daha önce ona hiçbir kimseyi adaş yapmamıştık.'",
+            ref: "Meryem Suresi, 19/7"
+          }
+        ]
+      },
+      {
+        name: "Hz. İbrahim ve Hz. İsmail",
+        subtitle: "Mutlak Teslimiyet, Sadakat ve Kurban İmtihanı",
+        images: [
+          "resimler/ibrahim-ismail.jpg",
+          "resimler/ibrahim-ismail.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.47 (1).jpeg",
+          "ibrahim-ismail.jpg",
+          "ibrahim-ismail.jpeg"
+        ],
+        story: [
+          "Hz. İbrahim, ömrü boyunca tevhit mücadelesi vermiş ve pek çok ağır imtihandan başarıyla çıkmış 'Halilullah' (Allah'ın dostu) unvanlı bir peygamberdir. İleri yaşında kendisine lütfedilen oğlu Hz. İsmail'i rüyasında kurban ettiğini gördü. Peygamberlerin rüyaları vahiy niteliği taşıdığı için bu ağır imtihanı oğluyla paylaştı ve görüşünü sordu.",
+          "Hz. İsmail, eşsiz bir iman ve teslimiyet örneği göstererek 'Babacığım, emrolunduğun şeyi yap! İnşallah beni sabredenlerden bulacaksın' dedi. Her ikisi de Allah'ın emrine boyun eğip imtihanın gereğini yerine getirmeye hazır olduklarında, Allah onlara 'Ey İbrahim! Rüyayı gerçekleştirdin' diye seslendi. Sadakatlerinin ve teslimiyetlerinin kabul edildiğini bildirerek Hz. İsmail'in yerine kurban edilmek üzere büyük bir koç gönderdi."
+        ],
+        artNote: "Çöl yolunda el ele yürüyen baba ile oğul güveni ve teslimiyeti, ufukta beliren koç ise ilahî merhameti ve kurtuluşu simgelemektedir.",
+        verses: [
+          {
+            text: "Oğlu, yanında koşma çağına gelince İbrahim ona: 'Yavrucuğum! Rüyamda seni boğazladığımı görüyorum; bir düşün, ne dersin?' dedi. O da: 'Babacığım! Emrolunduğun şeyi yap. İnşallah beni sabredenlerden bulacaksın' dedi.",
+            ref: "Sâffât Suresi, 37/102"
+          },
+          {
+            text: "Biz ona: 'Ey İbrahim! Rüyayı gerçekleştirdin' diye seslendik. Şüphesiz biz iyilik yapanları böyle mükâfatlandırırız. Ve oğluna bedel olarak büyük bir kurbanlık verdik.",
+            ref: "Sâffât Suresi, 37/104-107"
+          }
+        ]
+      },
+      {
+        name: "Hz. Lokman",
+        subtitle: "Oğluna Hikmetli Öğütler ve Güzel Ahlak",
+        images: [
+          "resimler/lokman.jpg",
+          "resimler/lokman.jpeg",
+          "resimler/WhatsApp Image 2026-12-29 at 15.52.47.jpeg",
+          "lokman.jpg",
+          "lokman.jpeg"
+        ],
+        story: [
+          "Kur'an-ı Kerim'de kendisine hikmet verildiği bildirilen Hz. Lokman, insanlığa yol gösteren ve zamandan bağımsız değerler taşıyan öğütleriyle tanınır. Oğluna seslenerek başladığı nasihatlerinde önce inancın temelini kurar ve Allah'a şirk koşmamayı öğütler. Ardından anne ve babaya iyilik etmeyi, şükretmeyi ve sorumluluk bilinciyle yaşamayı tavsiye eder.",
+          "Hz. Lokman ayrıca namazı dosdoğru kılmayı, iyiliği emredip kötülükten sakındırmayı, başa gelen zorluklara karşı sabırlı olmayı öğütler. Toplumsal hayatta ise kibirlenmeden, insanlara tepeden bakmadan, alçakgönüllü ve dengeli bir yürüyüş ile yumuşak bir ses tonunu benimsemeyi öğütleyerek mükemmel bir ahlak haritası çizer."
+        ],
+        artNote: "Dağlara ve doğan güneşe doğru el ele yürüyen baba ile çocuk, nesilden nesile aktarılan bilgeliği, şefkati ve doğru yolda rehberlik etmenin değerini yansıtır.",
+        verses: [
+          {
+            text: "Hani Lokman, oğluna öğüt vererek: 'Yavrucuğum! Allah'a ortak koşma. Çünkü ortak koşmak elbette büyük bir zulümdür' demişti.",
+            ref: "Lokmân Suresi, 31/13"
+          },
+          {
+            text: "'Yavrucuğum! Namazı dosdoğru kıl, iyiliği emret, kötülükten alıkoy ve başına gelen musibetlere karşı sabırlı ol. Çünkü bunlar kararlılık gerektiren işlerdendir.'",
+            ref: "Lokmân Suresi, 31/17"
+          },
+          {
+            text: "'Küçümseyerek surat asıp insanlardan yüz çevirme ve yeryüzünde böbürlenerek yürüme! Çünkü Allah, kendini beğenmiş, övünüp duran kimseleri asla sevmez.'",
+            ref: "Lokmân Suresi, 31/18"
+          }
+        ]
+      }
+    ];
+
+    // Resmi yükler; bulunamazsa listedeki diğer uzantı/isimleri otomatik dener
+    function handleImgError(img, index) {
+      const list = prophets[index].images;
+      const nextStep = parseInt(img.dataset.step || "0", 10) + 1;
+      if (nextStep < list.length) {
+        img.dataset.step = nextStep;
+        img.src = list[nextStep];
+      } else {
+        img.alt = "Resim bulunamadı: resimler klasörünü kontrol edin";
+        img.style.display = "none";
+      }
+    }
+
+    const gallery = document.getElementById("gallery");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalContent = document.getElementById("modalContent");
+
+    prophets.forEach((p, index) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.onclick = () => openModal(index);
+      card.innerHTML = `
+        <div class="card-img-wrap">
+          <img src="${p.images[0]}" data-step="0" onerror="handleImgError(this, ${index})" alt="${p.name}">
+        </div>
+        <div class="card-body">
+          <h2>${p.name}</h2>
+          <span>${p.subtitle}</span>
+        </div>
+      `;
+      gallery.appendChild(card);
+    });
+
+    function openModal(index) {
+      const p = prophets[index];
+      const storyHtml = p.story.map(paragraph => `<p class="modal-text">${paragraph}</p>`).join("");
+      const versesHtml = p.verses.map(v => `
+        <div class="verse-box">
+          “${v.text}”
+          <span class="verse-ref">${v.ref}</span>
+        </div>
+      `).join("");
+
+      modalContent.innerHTML = `
+        <div class="modal-top">
+          <img class="modal-img" src="${p.images[0]}" data-step="0" onerror="handleImgError(this, ${index})" alt="${p.name}">
+          <div>
+            <h2 class="modal-title">${p.name}</h2>
+            <div class="modal-subtitle">${p.subtitle}</div>
+            <h3 class="modal-section-title">Kıssanın Detaylı Anlatımı</h3>
+            ${storyHtml}
+          </div>
+        </div>
+        <h3 class="modal-section-title">Tablodaki Sanatsal Yorum</h3>
+        <p class="modal-text">${p.artNote}</p>
+        <h3 class="modal-section-title">İlgili Ayet Mealleri</h3>
+        ${versesHtml}
+      `;
+      modalOverlay.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    function closeModalOnBackdrop(event) {
+      if (event.target === modalOverlay) {
+        closeModal();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+  </script>
+</body>
+</html>
